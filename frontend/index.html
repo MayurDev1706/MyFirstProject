@@ -1,0 +1,2259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SKIA Dashboard</title>
+  <style>
+    :root {
+      --bg: #0d1535;
+      --panel: #18234b;
+      --panel-2: #1d2a56;
+      --panel-3: #243464;
+      --text: #ffffff;
+      --muted: #9ba8d2;
+      --line: rgba(255,255,255,0.08);
+      --green: #1ad66f;
+      --green-2: #0db764;
+      --yellow: #f7c340;
+      --orange: #ffb524;
+      --purple: #7d7cff;
+      --red: #ff4d5e;
+      --blue: #7ba5ff;
+      --cyan: #49d0ff;
+      --shadow: 0 14px 32px rgba(0,0,0,0.25);
+      --radius: 20px;
+    }
+
+
+
+    
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      background: #09112e;
+      color: var(--text);
+      font-family: Inter, Arial, Helvetica, sans-serif;
+      display: grid;
+      place-items: center;
+    }
+
+    .phone {
+      width: 375px;
+      height: 812px;
+      background: linear-gradient(180deg, #101938 0%, #0d1635 100%);
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 22px 70px rgba(0,0,0,0.45);
+      border-radius: 28px;
+    }
+
+    .screen {
+      position: absolute;
+      inset: 0;
+      transition: 0.3s ease;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* LOGIN SCREEN */
+    .login-screen {
+      background:
+        radial-gradient(circle at top left, rgba(26,214,111,0.12), transparent 30%),
+        radial-gradient(circle at bottom right, rgba(125,124,255,0.14), transparent 30%),
+        linear-gradient(180deg, #101938 0%, #0d1635 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .login-card {
+      width: 100%;
+      background: rgba(24,35,75,0.96);
+      border-radius: 26px;
+      padding: 28px 22px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.35);
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .login-logo {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 18px;
+      border-radius: 22px;
+      background: linear-gradient(180deg, #1ad66f, #0ca95d);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 12px 28px rgba(26,214,111,0.28);
+    }
+
+    .login-title {
+      text-align: center;
+      font-size: 28px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      letter-spacing: 0.5px;
+    }
+
+    .login-sub {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 26px;
+      line-height: 1.5;
+    }
+
+    .login-group {
+      margin-bottom: 16px;
+    }
+
+    .login-label {
+      display: block;
+      margin-bottom: 8px;
+      color: #cdd6f6;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .login-input {
+      width: 100%;
+      height: 48px;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: #101938;
+      color: white;
+      border-radius: 14px;
+      padding: 0 14px;
+      outline: none;
+      font-size: 14px;
+    }
+
+    .password-wrap {
+      position: relative;
+    }
+
+    .login-input:focus {
+      border-color: rgba(26,214,111,0.5);
+      box-shadow: 0 0 0 3px rgba(26,214,111,0.08);
+    }
+
+    .show-password-btn {
+      margin-top: 10px;
+      background: transparent;
+      border: none;
+      color: #1ad66f;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .show-password-btn:hover {
+      color: #4df08f;
+      text-decoration: underline;
+    }
+
+    .login-btn {
+      width: 100%;
+      height: 50px;
+      border: 0;
+      border-radius: 14px;
+      background: linear-gradient(90deg, #18d66f, #09af60);
+      color: #072216;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .login-btn:hover {
+      filter: brightness(1.05);
+    }
+
+    .login-error {
+      margin-top: 14px;
+      min-height: 20px;
+      color: #ff7b88;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* APP */
+    .topbar {
+      height: 78px;
+      background: #1a2348;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+    }
+
+    .brand {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      line-height: 1;
+    }
+
+    .brand-sub {
+      font-size: 9px;
+      color: #9ba8d2;
+      margin-top: 4px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+      margin-left: auto;
+    }
+
+    .profile-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 10px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.04);
+      max-width: 148px;
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #1dc36c, #0c9c56);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 20px rgba(26, 214, 111, 0.25);
+      flex-shrink: 0;
+    }
+
+    .avatar svg,
+    .icon-btn svg,
+    .nav-btn svg,
+    .mini-badge svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .username {
+      font-size: 13px;
+      color: #f1f4ff;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      min-width: 42px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.04));
+      border: 1px solid rgba(255,255,255,0.08);
+      flex-shrink: 0;
+      transition: 0.2s ease;
+      padding: 0;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+    }
+
+    .icon-btn:hover {
+      background: linear-gradient(180deg, rgba(255,255,255,0.12), rgba(255,255,255,0.06));
+      transform: translateY(-1px);
+    }
+
+    .viewport { position: absolute; inset: 78px 0 78px 0; overflow: hidden; }
+
+    .page {
+      position: absolute;
+      inset: 0;
+      overflow-y: auto;
+      padding: 16px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(14px);
+      transition: 0.28s ease;
+      scrollbar-width: none;
+    }
+
+    .page::-webkit-scrollbar { display: none; }
+    .page.active { opacity: 1; pointer-events: auto; transform: translateY(0); }
+
+    .card {
+      background: var(--panel);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+
+    .status-card {
+      background: linear-gradient(90deg, #03a85a 0%, #0cb06b 60%, #13aa73 100%);
+      min-height: 124px;
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .eyebrow { font-size: 16px; opacity: 0.94; margin-bottom: 8px; }
+    .headline { font-size: 23px; font-weight: 800; line-height: 1.15; margin-bottom: 8px; }
+    .metric-big { font-size: 23px; font-weight: 800; }
+
+    .check-shell {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.16);
+      display: grid;
+      place-items: center;
+    }
+
+    .check-core {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.9);
+      background: rgba(255,255,255,0.1);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .mini-card {
+      background: var(--panel);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      min-height: 118px;
+      padding: 16px;
+      position: relative;
+    }
+
+    .mini-badge {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #24325f;
+      display: grid;
+      place-items: center;
+      color: var(--blue);
+    }
+
+    .mini-title { color: #a5b0d5; font-size: 14px; margin-bottom: 18px; }
+    .mini-value { font-size: 20px; font-weight: 800; margin-bottom: 8px; }
+    .mini-sub { font-size: 14px; color: var(--green); line-height: 1.3; }
+
+    .section-title { font-size: 17px; font-weight: 800; margin-bottom: 14px; }
+    .weather-wrap { padding: 18px; }
+
+    .weather-main {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .sun-box {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #ffbc20 0%, #ffa607 100%);
+      display: grid;
+      place-items: center;
+      box-shadow: inset 0 0 20px rgba(255,255,255,0.06);
+    }
+
+    .temp { font-size: 22px; font-weight: 800; margin-bottom: 4px; }
+    .muted { color: var(--muted); }
+    .divider { height: 1px; background: var(--line); margin: 16px 0; }
+
+    .forecast-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .forecast-item {
+      background: #26355f;
+      border-radius: 16px;
+      min-height: 102px;
+      padding: 14px 8px;
+      text-align: center;
+      display: grid;
+      place-items: center;
+      gap: 6px;
+    }
+
+    .forecast-day { color: #a5b0d5; font-size: 14px; }
+    .forecast-temp { font-weight: 800; font-size: 16px; }
+
+    .analytics-box { padding: 18px; }
+
+    .chart-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .chart-kpi {
+      font-size: 12px;
+      color: #cfd6ff;
+      background: linear-gradient(180deg, rgba(125,124,255,0.18), rgba(125,124,255,0.08));
+      border: 1px solid rgba(125,124,255,0.24);
+      border-radius: 999px;
+      padding: 5px 10px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+    }
+
+    .chart-shell {
+      background:
+        radial-gradient(circle at top left, rgba(125,124,255,0.12), transparent 34%),
+        radial-gradient(circle at top right, rgba(73,208,255,0.08), transparent 30%),
+        linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.015));
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 18px;
+      padding: 10px 8px 6px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.04), 0 12px 30px rgba(0,0,0,0.16);
+      backdrop-filter: blur(6px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .chart-shell::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, rgba(255,255,255,0.04), transparent 28%, transparent 72%, rgba(255,255,255,0.03));
+      pointer-events: none;
+    }
+
+    .legend {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      font-size: 12px;
+      color: #b0b8dc;
+    }
+
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .legend i { width: 14px; height: 2px; display: inline-block; }
+    .chart-svg { overflow: visible; filter: drop-shadow(0 12px 20px rgba(0,0,0,0.16)); }
+
+    .cta-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .cta {
+      background: #24325e;
+      border: 0;
+      color: white;
+      border-radius: 14px;
+      padding: 12px 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .cta.primary {
+      background: linear-gradient(90deg, #18d66f, #09af60);
+      color: #072216;
+    }
+
+    .chip-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      padding: 9px 14px;
+      border-radius: 999px;
+      background: #202d59;
+      color: #b1badd;
+      border: 1px solid rgba(255,255,255,0.04);
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: rgba(26,214,111,0.16);
+      color: #7effb3;
+      border-color: rgba(26,214,111,0.3);
+    }
+
+    .zone-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .zone-card {
+      border-radius: 18px;
+      min-height: 124px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+
+    .zone-card h4 { margin: 0 0 8px; font-size: 18px; }
+    .zone-status { font-size: 14px; opacity: 0.95; margin-bottom: 8px; }
+    .zone-stat { font-size: 24px; font-weight: 800; }
+    .zone-card.green { background: linear-gradient(180deg, #17d76e, #0eb95f); color: #082b18; }
+    .zone-card.yellow { background: linear-gradient(180deg, #ffd54f, #f9b91c); color: #3c2900; }
+    .zone-card.purple { background: linear-gradient(180deg, #8b7cff, #685dff); }
+    .zone-card.blue { background: linear-gradient(180deg, #7caeff, #5c82ff); color: #071837; }
+
+    .list-card { padding: 16px; }
+
+    .list-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .list-item:last-child { border-bottom: 0; }
+
+    .dot-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      background: #25325f;
+    }
+
+    .dot-icon.green { color: #50ff9c; }
+    .dot-icon.yellow { color: #ffd54f; }
+    .dot-icon.red { color: #ff6a76; }
+    .dot-icon.blue { color: #7ba5ff; }
+
+    .list-main { flex: 1; }
+    .list-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+    .list-sub { font-size: 12px; color: var(--muted); line-height: 1.35; }
+
+    .list-tag {
+      font-size: 11px;
+      padding: 5px 8px;
+      border-radius: 999px;
+      background: #24325e;
+      color: #b0bcdf;
+      white-space: nowrap;
+      border: none;
+    }
+
+    .alert-item {
+      background: linear-gradient(180deg, rgba(255,88,110,0.12), rgba(255,88,110,0.08));
+      border: 1px solid rgba(255,88,110,0.15);
+      border-left: 4px solid var(--red);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .alert-item.warning {
+      background: linear-gradient(180deg, rgba(255,197,60,0.14), rgba(255,197,60,0.07));
+      border-color: rgba(255,197,60,0.15);
+      border-left-color: var(--yellow);
+    }
+
+    .alert-item.info {
+      background: linear-gradient(180deg, rgba(123,165,255,0.14), rgba(123,165,255,0.07));
+      border-color: rgba(123,165,255,0.15);
+      border-left-color: var(--blue);
+    }
+
+    .alert-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .alert-title { font-size: 14px; font-weight: 800; }
+    .alert-meta { color: var(--muted); font-size: 12px; }
+
+    .alert-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .action-btn {
+      flex: 1;
+      border: 0;
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: #24325e;
+      color: white;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .action-btn.solve {
+      background: linear-gradient(90deg, #18d66f, #09af60);
+      color: #072216;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat-box {
+      background: var(--panel);
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-head { color: #a6b2d8; font-size: 13px; margin-bottom: 8px; }
+    .stat-num { font-size: 26px; font-weight: 800; }
+    .stat-trend { color: #7effb3; font-size: 12px; margin-top: 8px; }
+
+    .bottom-nav {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 78px;
+      background: #162149;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 8px 6px 10px;
+      z-index: 5;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: 0;
+      color: #b5bedc;
+      display: grid;
+      place-items: center;
+      gap: 6px;
+      font-size: 11px;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .nav-btn.active { color: var(--green); }
+
+    .nav-badge {
+      position: absolute;
+      top: 8px;
+      right: 20px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--red);
+      box-shadow: 0 0 0 2px #162149;
+    }
+
+    .small { font-size: 12px; }
+    sup { font-size: 10px; }
+    button, input, select { font: inherit; }
+
+    .toast {
+      position: absolute;
+      left: 50%;
+      bottom: 92px;
+      transform: translateX(-50%) translateY(16px);
+      background: rgba(8,13,32,0.96);
+      color: white;
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-size: 13px;
+      opacity: 0;
+      transition: .25s ease;
+      pointer-events: none;
+      white-space: nowrap;
+      border: 1px solid rgba(255,255,255,0.08);
+      z-index: 30;
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .chart-tooltip { backdrop-filter: blur(8px); }
+
+    /* SETTINGS PANEL */
+    .settings-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(4, 8, 24, 0.55);
+      backdrop-filter: blur(4px);
+      z-index: 40;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.25s ease;
+    }
+
+    .settings-overlay.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .settings-panel {
+      position: absolute;
+      top: 86px;
+      right: 16px;
+      width: 260px;
+      background: linear-gradient(180deg, #1d2858 0%, #172149 100%);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 20px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+      overflow: hidden;
+      transform: translateY(-10px) scale(0.98);
+      opacity: 0;
+      transition: 0.25s ease;
+    }
+
+    .settings-overlay.show .settings-panel {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+
+    .settings-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 16px 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .settings-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .settings-close {
+      width: 34px;
+      height: 34px;
+      border: none;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.06);
+      color: white;
+      cursor: pointer;
+      font-size: 18px;
+    }
+
+    .settings-list {
+      padding: 8px;
+    }
+
+    .settings-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: transparent;
+      color: white;
+      border: none;
+      border-radius: 14px;
+      padding: 12px 12px;
+      cursor: pointer;
+      text-align: left;
+      transition: 0.2s ease;
+    }
+
+    .settings-item:hover {
+      background: rgba(255,255,255,0.06);
+    }
+
+    .settings-item-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.07);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      font-size: 16px;
+    }
+
+    .settings-item-text {
+      flex: 1;
+    }
+
+    .settings-item-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #f4f7ff;
+      margin-bottom: 2px;
+    }
+
+    .settings-item-sub {
+      font-size: 11px;
+      color: #9ba8d2;
+    }
+
+    .settings-arrow {
+      color: #9ba8d2;
+      font-size: 16px;
+    }
+  
+
+/* ABOUT PAGE */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0d1b2a; }
+  .about-wrap {
+    font-family: 'Segoe UI', sans-serif;
+    background: #0d1b2a;
+    color: #e2e8f0;
+    min-height: 100vh;
+    padding: 0;
+  }
+  .about-header {
+    background: #112236;
+    border-bottom: 1px solid #1e3a5f;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .about-logo-block { display: flex; flex-direction: column; }
+  .about-logo-title { font-size: 20px; font-weight: 700; color: #fff; letter-spacing: 1px; }
+  .about-logo-sub { font-size: 10px; color: #6b8fa8; letter-spacing: 0.5px; }
+  .about-user-pill {
+    display: flex; align-items: center; gap: 8px;
+    background: #1a6b3c; border-radius: 20px; padding: 6px 14px 6px 6px;
+    font-size: 13px; font-weight: 600; color: #fff;
+  }
+  .about-user-avatar {
+    width: 26px; height: 26px; border-radius: 50%;
+    background: #28a05a; display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; color: #fff;
+  }
+  .about-content { padding: 20px 16px; max-width: 900px; margin: 0 auto; }
+
+  .about-page-hero {
+    background: linear-gradient(135deg, #1a3a5c 0%, #112236 100%);
+    border: 1px solid #1e3a5f;
+    border-radius: 16px;
+    padding: 24px 20px;
+    margin-bottom: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .about-page-hero::before {
+    content: '';
+    position: absolute; top: -30px; right: -30px;
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    background: rgba(26,107,60,0.12);
+  }
+  .about-hero-top { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+  .about-hero-icon {
+    width: 54px; height: 54px; border-radius: 14px;
+    background: #1a6b3c;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px;
+  }
+  .about-hero-name { font-size: 22px; font-weight: 700; color: #fff; }
+  .about-hero-tagline { font-size: 12px; color: #6b8fa8; margin-top: 2px; }
+  .about-status-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: #1a3a28; border: 1px solid #28a05a;
+    border-radius: 20px; padding: 4px 12px;
+    font-size: 11px; font-weight: 600; color: #28a05a;
+    margin-top: 6px;
+  }
+  .about-status-dot { width: 6px; height: 6px; border-radius: 50%; background: #28a05a; }
+  .about-hero-desc {
+    font-size: 13px; color: #94afc5; line-height: 1.65;
+    border-top: 1px solid #1e3a5f; padding-top: 14px;
+  }
+
+  .about-metric-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 16px;
+    align-items: stretch;
+  }
+  .about-metric-card {
+    background: #112236;
+    border: 1px solid #1e3a5f;
+    border-radius: 12px;
+    padding: 12px 10px;
+    min-height: 122px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+  }
+  .about-metric-label {
+    font-size: 10px;
+    color: #6b8fa8;
+    margin-bottom: 6px;
+    line-height: 1.25;
+    word-break: break-word;
+  }
+  .about-metric-val {
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.1;
+    word-break: break-word;
+  }
+  .about-metric-sub {
+    font-size: 9px;
+    margin-top: 6px;
+    line-height: 1.3;
+    word-break: break-word;
+  }
+  .about-green { color: #28a05a; }
+  .about-blue { color: #4a9eda; }
+  .about-amber { color: #f0a500; }
+  .about-purple { color: #a78bfa; }
+
+  .about-tab-bar {
+    display: flex; gap: 6px; margin-bottom: 14px;
+    background: #112236; border: 1px solid #1e3a5f;
+    border-radius: 12px; padding: 6px;
+  }
+  .about-stab {
+    flex: 1; padding: 8px 0; border-radius: 8px;
+    font-size: 12px; font-weight: 600; cursor: pointer;
+    border: none; background: transparent;
+    color: #6b8fa8; transition: all 0.15s;
+  }
+  .about-stab.active {
+    background: #1a6b3c; color: #fff;
+  }
+  .about-spanel { display: none; }
+  .about-spanel.active { display: block; }
+
+  .about-section-card {
+    background: #112236;
+    border: 1px solid #1e3a5f;
+    border-radius: 14px;
+    padding: 18px 16px;
+    margin-bottom: 12px;
+  }
+  .about-section-heading {
+    font-size: 11px; font-weight: 600;
+    color: #6b8fa8; letter-spacing: 0.08em;
+    text-transform: uppercase; margin-bottom: 12px;
+  }
+
+  .about-feature-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .about-feat {
+    display: flex; gap: 10px; align-items: flex-start;
+    background: #0d1b2a; border: 1px solid #1e3a5f;
+    border-radius: 10px; padding: 10px 12px;
+  }
+  .about-feat-icon {
+    width: 34px; height: 34px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; flex-shrink: 0;
+  }
+  .about-feat-title { font-size: 12px; font-weight: 600; color: #e2e8f0; margin-bottom: 3px; }
+  .about-feat-desc { font-size: 11px; color: #6b8fa8; line-height: 1.4; }
+
+  .about-stack-section { margin-bottom: 14px; }
+  .about-stack-label { font-size: 11px; color: #6b8fa8; margin-bottom: 7px; font-weight: 600; letter-spacing: 0.05em; }
+  .about-pill-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .about-spill {
+    font-size: 11px; padding: 4px 12px;
+    border-radius: 20px; border: 1px solid #1e3a5f;
+    color: #94afc5; background: #0d1b2a;
+  }
+
+  .about-version-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 11px 0; border-bottom: 1px solid #1e3a5f;
+  }
+  .about-version-row:last-child { border-bottom: none; }
+  .about-v-badge {
+    font-size: 10px; font-weight: 700; padding: 2px 8px;
+    border-radius: 20px; margin-left: 8px;
+  }
+  .about-vb-green { background: #1a3a28; color: #28a05a; border: 1px solid #28a05a; }
+  .about-vb-amber { background: #2a1f0d; color: #f0a500; border: 1px solid #f0a500; }
+  .about-vb-purple { background: #1e1a3a; color: #a78bfa; border: 1px solid #a78bfa; }
+  .about-v-date { font-size: 11px; color: #6b8fa8; }
+  .about-v-name { font-size: 13px; font-weight: 600; color: #e2e8f0; }
+  .about-v-desc { font-size: 11px; color: #6b8fa8; margin-top: 2px; }
+
+  .about-goal-box {
+    background: #0d1b2a; border-left: 3px solid #28a05a;
+    border-radius: 0 8px 8px 0;
+    padding: 12px 14px; margin-top: 12px;
+    font-size: 13px; color: #94afc5; line-height: 1.65;
+  }
+
+  .about-footer {
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 8px;
+    padding: 14px 16px;
+    border-top: 1px solid #1e3a5f;
+    font-size: 11px; color: #6b8fa8;
+    background: #112236;
+  }
+  .about-f-pills { display: flex; gap: 6px; }
+  .about-f-pill {
+    font-size: 10px; padding: 3px 10px; border-radius: 20px;
+    background: #1a3a28; color: #28a05a; border: 1px solid #28a05a;
+  }
+  .about-f-pill.about-blue { background: #1a2e3a; color: #4a9eda; border-color: #4a9eda; }
+
+  @media (max-width: 480px) {
+    .about-metric-grid { grid-template-columns: repeat(2, 1fr); }
+    .about-feature-grid { grid-template-columns: 1fr; }
+    .about-metric-val { font-size: 18px; }
+  }
+
+.about-wrap{min-height:auto;padding-bottom:12px;}
+.about-content{padding:20px 16px 90px;max-width:none;}
+.about-footer{margin-bottom:16px;}
+
+</style>
+</head>
+<body>
+  <div class="phone">
+    <div class="screen login-screen" id="loginScreen">
+      <div class="login-card">
+        <div class="login-logo">
+          <svg viewBox="0 0 24 24" width="34" height="34" fill="none">
+            <path d="M12 3c2.3 3.1 5 6 5 9a5 5 0 1 1-10 0c0-3 2.7-5.9 5-9Z" stroke="white" stroke-width="2"/>
+          </svg>
+        </div>
+
+        <div class="login-title">SKIA</div>
+        <div class="login-sub">Smart Kisan Irrigation Analyzer</div>
+
+        <div class="login-group">
+          <label class="login-label">Username</label>
+          <input type="text" id="loginUsername" class="login-input" placeholder="Enter username">
+        </div>
+
+        <div class="login-group">
+          <label class="login-label">Password</label>
+          <div class="password-wrap">
+            <input type="password" id="loginPassword" class="login-input" placeholder="Enter password">
+          </div>
+          <button type="button" id="togglePasswordText" class="show-password-btn">Show Password</button>
+        </div>
+
+        <button class="login-btn" id="loginBtn">Login</button>
+        <div class="login-error" id="loginError"></div>
+      </div>
+    </div>
+
+    <div class="screen hidden" id="appScreen">
+      <header class="topbar">
+        <div>
+          <div class="brand">SKIA</div>
+          <div class="brand-sub">Smart Kisan Irrigation Analyzer</div>
+        </div>
+
+        <div class="top-actions">
+          <div class="profile-box">
+            <div class="avatar">
+              <svg viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="8" r="4" stroke="white" stroke-width="2"/>
+                <path d="M4 20c1.8-3.5 5-5 8-5s6.2 1.5 8 5" stroke="white" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="username">Shailesh</div>
+          </div>
+
+          <button class="icon-btn" id="settingsBtn" title="Settings" type="button">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
+              <path d="M12 8.9a3.1 3.1 0 1 0 0 6.2a3.1 3.1 0 0 0 0-6.2Z" stroke="white" stroke-width="1.9"/>
+              <path d="M19.14 13.2c.05-.39.08-.79.08-1.2s-.03-.81-.08-1.2l1.53-1.19a.7.7 0 0 0 .17-.89l-1.45-2.5a.7.7 0 0 0-.85-.3l-1.8.72a7.6 7.6 0 0 0-2.07-1.2l-.27-1.92a.7.7 0 0 0-.69-.59h-2.9a.7.7 0 0 0-.69.59l-.27 1.92c-.73.27-1.42.67-2.07 1.2l-1.8-.72a.7.7 0 0 0-.85.3l-1.45 2.5a.7.7 0 0 0 .17.89l1.53 1.19c-.05.39-.08.79-.08 1.2s.03.81.08 1.2l-1.53 1.19a.7.7 0 0 0-.17.89l1.45 2.5a.7.7 0 0 0 .85.3l1.8-.72c.65.53 1.34.93 2.07 1.2l.27 1.92a.7.7 0 0 0 .69.59h2.9a.7.7 0 0 0 .69-.59l.27-1.92c.73-.27 1.42-.67 2.07-1.2l1.8.72a.7.7 0 0 0 .85-.3l1.45-2.5a.7.7 0 0 0-.17-.89l-1.53-1.19Z" stroke="white" stroke-width="1.45" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="viewport">
+        <section class="page active" data-page="dashboard">
+          <div class="status-card card">
+            <div>
+              <div class="eyebrow">System Status</div>
+              <div class="headline">Active / Optimal</div>
+              <div class="metric-big" id="healthMetric">96.4%</div>
+            </div>
+            <div class="check-shell"><div class="check-core">✓</div></div>
+          </div>
+
+          <div class="grid-2">
+            <div class="mini-card">
+              <div class="mini-badge">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M12 3c2.3 3.1 5 6 5 9a5 5 0 1 1-10 0c0-3 2.7-5.9 5-9Z" stroke="currentColor" stroke-width="2"/></svg>
+              </div>
+              <div class="mini-title">Water Usage</div>
+              <div class="mini-value" id="waterMetric">14.2 m<sup>3</sup></div>
+              <div class="mini-sub" id="waterPlan">↓ vs Planned 14.8m<sup>3</sup></div>
+            </div>
+
+            <div class="mini-card">
+              <div class="mini-badge">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M12 20V8" stroke="currentColor" stroke-width="2"/><path d="M8 12c0-3 2-5 4-5s4 2 4 5" stroke="currentColor" stroke-width="2"/><path d="M6 20h12" stroke="currentColor" stroke-width="2"/></svg>
+              </div>
+              <div class="mini-title">Avg. Soil Moisture</div>
+              <div class="mini-value" id="moistureMetric">32%</div>
+              <div class="mini-sub">Optimal (30–35)</div>
+            </div>
+          </div>
+
+          <div class="card weather-wrap">
+            <div class="section-title">Weather Forecast</div>
+            <div class="weather-main">
+              <div class="sun-box">
+                <svg viewBox="0 0 24 24" width="30" height="30" fill="none">
+                  <circle cx="12" cy="12" r="4" stroke="white" stroke-width="2"/>
+                  <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div>
+                <div class="temp" id="currentTemp">24°C</div>
+                <div class="muted" id="currentWeather">Sunny &amp; Clear</div>
+              </div>
+            </div>
+            <div class="divider"></div>
+            <div class="forecast-grid" id="forecastGrid"></div>
+          </div>
+
+          <div class="card analytics-box">
+            <div class="chart-title-row">
+              <div class="section-title">Analytics Overview</div>
+              <div class="chart-kpi">Live trends</div>
+            </div>
+            <div class="chart-shell">
+              <svg class="chart-svg" id="overviewLineChart" viewBox="0 0 320 180" width="100%" height="180"></svg>
+            </div>
+            <div class="legend">
+              <span><i style="background:#1ad66f"></i> Soil Moisture (%)</span>
+              <span><i style="background:#7d7cff"></i> Water Usage (m³)</span>
+            </div>
+            <div class="chart-shell" style="margin-top:14px;">
+              <svg class="chart-svg" id="overviewBarChart" viewBox="0 0 320 110" width="100%" height="110"></svg>
+            </div>
+            <div class="cta-row">
+              <button class="cta primary" data-jump="analytics">Open Analytics</button>
+              <button class="cta" id="refreshDashboard">Refresh Data</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="page" data-page="fieldmap">
+          <div class="chip-row" id="fieldFilterRow">
+            <button class="chip active" data-zone-filter="all">All Zones</button>
+            <button class="chip" data-zone-filter="optimal">Optimal</button>
+            <button class="chip" data-zone-filter="warning">Needs Water</button>
+          </div>
+          <div class="zone-grid" id="zoneGrid"></div>
+          <div class="card list-card">
+            <div class="section-title">Irrigation Controls</div>
+            <div class="list-item">
+              <div class="dot-icon green">▶</div>
+              <div class="list-main">
+                <div class="list-title">Start all optimal schedules</div>
+                <div class="list-sub">Run all healthy zones on today’s planned watering sequence.</div>
+              </div>
+              <button class="list-tag" id="runAllBtn">Run</button>
+            </div>
+            <div class="list-item">
+              <div class="dot-icon yellow">⏸</div>
+              <div class="list-main">
+                <div class="list-title">Pause manual override</div>
+                <div class="list-sub">Temporarily stop active manual watering in stressed zones.</div>
+              </div>
+              <button class="list-tag" id="pauseBtn">Pause</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="page" data-page="reports">
+          <div class="card list-card">
+            <div class="section-title">Recent Reports</div>
+            <div id="reportList"></div>
+          </div>
+          <div class="card list-card">
+            <div class="section-title">Generate Report</div>
+            <div class="list-item">
+              <div class="dot-icon blue">📄</div>
+              <div class="list-main">
+                <div class="list-title">Weekly water efficiency</div>
+                <div class="list-sub">Combines soil data, weather and zone output for the last 7 days.</div>
+              </div>
+              <button class="list-tag" id="generateReportBtn">Create</button>
+            </div>
+            <div class="list-item">
+              <div class="dot-icon green">⬇</div>
+              <div class="list-main">
+                <div class="list-title">Export active alerts</div>
+                <div class="list-sub">Download all unresolved alerts with timestamps and recommended actions.</div>
+              </div>
+              <button class="list-tag" id="exportAlertsBtn">Export</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="page" data-page="alerts">
+          <div class="chip-row" id="alertFilterRow">
+            <button class="chip active" data-alert-filter="all">All</button>
+            <button class="chip" data-alert-filter="critical">Critical</button>
+            <button class="chip" data-alert-filter="warning">Warning</button>
+            <button class="chip" data-alert-filter="info">Info</button>
+          </div>
+          <div id="alertList"></div>
+          <button class="cta primary" style="width:100%; margin-top:8px" id="resolveAllBtn">Resolve all alerts</button>
+        </section>
+
+        <section class="page" data-page="analytics">
+          <div class="stats-row">
+            <div class="stat-box">
+              <div class="stat-head">Water Saved</div>
+              <div class="stat-num">84%</div>
+              <div class="stat-trend">+12% vs last week</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-head">Avg Efficiency</div>
+              <div class="stat-num">96.4%</div>
+              <div class="stat-trend">Stable performance</div>
+            </div>
+          </div>
+
+          <div class="card analytics-box">
+            <div class="chart-title-row">
+              <div class="section-title">Environmental Score</div>
+              <div class="chart-kpi">+18% growth</div>
+            </div>
+            <div class="chart-shell">
+              <svg class="chart-svg" id="areaChart" viewBox="0 0 320 140" width="100%" height="140"></svg>
+            </div>
+          </div>
+
+          <div class="card analytics-box">
+            <div class="chart-title-row">
+              <div class="section-title">Seasonal Trends</div>
+              <div class="chart-kpi">7 day view</div>
+            </div>
+            <div class="chart-shell">
+              <svg class="chart-svg" id="trendLineChart" viewBox="0 0 320 160" width="100%" height="160"></svg>
+            </div>
+          </div>
+
+          <div class="card analytics-box">
+            <div class="chart-title-row">
+              <div class="section-title">Zone Comparison</div>
+              <div class="chart-kpi">Performance</div>
+            </div>
+            <div class="chart-shell">
+              <svg class="chart-svg" id="zoneBarChart" viewBox="0 0 320 170" width="100%" height="170"></svg>
+            </div>
+          </div>
+        </section>
+
+        <section class="page" data-page="helpcenter">
+          <div class="card list-card">
+            <div class="section-title">SKIA User Manual Help</div>
+
+            <div class="list-item">
+              <div class="list-main">
+                <div class="list-title">Getting Started</div>
+                <div class="list-sub">Login with username <strong>shailesh</strong> and password <strong>SKIA</strong>. Use the Show Password button if needed.</div>
+              </div>
+            </div>
+
+            <div class="list-item">
+              <div class="list-main">
+                <div class="list-title">Dashboard</div>
+                <div class="list-sub">The dashboard shows system status, water usage, average soil moisture, weather forecast, and analytics overview in one place.</div>
+              </div>
+            </div>
+
+            <div class="list-item">
+              <div class="list-main">
+                <div class="list-title">Field Map</div>
+                <div class="list-sub">Use All Zones, Optimal, and Needs Water filters to check irrigation zones quickly. Zone colors show current moisture condition.</div>
+              </div>
+            </div>
+
+            <div class="list-item">
+              <div class="list-main">
+                <div class="list-title">Reports</div>
+                <div class="list-sub">Generate weekly water efficiency reports and export active alerts for review and record keeping.</div>
+              </div>
+            </div>
+
+            <div class="list-item">
+              <div class="list-main">
+                <div class="list-title">Alerts</div>
+                <div class="list-sub">Critical alerts need immediate action. Warning alerts should be checked soon. Info alerts are updates about the system.</div>
+              </div>
+            </div>
+
+            <div class="list-item">
+              <div class="list-main">
+                <div class="list-title">Analytics</div>
+                <div class="list-sub">Track environmental score, seasonal trends, and zone comparison to understand farm performance over time.</div>
+              </div>
+            </div>
+
+            <div class="list-item">
+              <div class="list-main">
+                <div class="list-title">Settings</div>
+                <div class="list-sub">Open settings to access profile setting, custom irrigation plans, security, share, help center, about us, and logout.</div>
+              </div>
+            </div>
+
+            <button class="cta primary" id="backFromHelpBtn" style="width:100%; margin-top:10px;">← Back to Dashboard</button>
+          </div>
+        </section>
+
+
+
+        <section class="page" data-page="about">
+<div class="about-wrap">
+  <div class="about-header">
+    <div class="about-logo-block">
+      <span class="about-logo-title">SKIA</span>
+      <span class="about-logo-sub">Smart Kisan Irrigation Analyzer</span>
+    </div>
+    <div class="about-user-pill">
+      <div class="about-user-avatar">S</div>
+      Shailesh
+    </div>
+  </div>
+
+  <div class="about-content">
+
+    <div class="about-page-hero">
+      <div class="about-hero-top">
+        <div class="about-hero-icon">🌾</div>
+        <div>
+          <div class="about-hero-name">SKIA</div>
+          <div class="about-hero-tagline">Smart Kisan Irrigation Analyzer · v1.0.0</div>
+          <div class="about-status-pill"><span class="about-status-dot"></span> Active / Optimal · 96.4%</div>
+        </div>
+      </div>
+      <div class="about-hero-desc">
+        SKIA is an intelligent irrigation management dashboard built for Indian farmers. It combines real-time soil moisture sensing, weather forecasting, and zone-level analytics to deliver precise, data-driven watering decisions — reducing water waste and maximising crop yield across all field zones.
+      </div>
+    </div>
+
+    <div class="about-metric-grid">
+      <div class="about-metric-card">
+        <div class="about-metric-label">Avg Efficiency</div>
+        <div class="about-metric-val about-green">96.4%</div>
+        <div class="about-metric-sub" style="color:#28a05a;">Stable performance</div>
+      </div>
+      <div class="about-metric-card">
+        <div class="about-metric-label">Water Saved</div>
+        <div class="about-metric-val about-blue">84%</div>
+        <div class="about-metric-sub" style="color:#4a9eda;">+12% vs last week</div>
+      </div>
+      <div class="about-metric-card">
+        <div class="about-metric-label">Active Zones</div>
+        <div class="about-metric-val" style="color:#e2e8f0;">4</div>
+        <div class="about-metric-sub" style="color:#6b8fa8;">Z1–Z4 monitored</div>
+      </div>
+      <div class="about-metric-card">
+        <div class="about-metric-label">Env. Score</div>
+        <div class="about-metric-val about-amber">+18%</div>
+        <div class="about-metric-sub" style="color:#f0a500;">7-day growth</div>
+      </div>
+    </div>
+
+    <div class="about-tab-bar">
+      <button class="about-stab active" onclick="sTab('overview',this)">Overview</button>
+      <button class="about-stab" onclick="sTab('features',this)">Features</button>
+      <button class="about-stab" onclick="sTab('stack',this)">Tech Stack</button>
+      <button class="about-stab" onclick="sTab('changelog',this)">Changelog</button>
+    </div>
+
+    <div id="sp-overview" class="about-spanel active">
+      <div class="about-section-card">
+        <div class="about-section-heading">Project Goal</div>
+        <div class="about-goal-box">
+          To empower small and medium-scale farmers with a smart, affordable, and actionable irrigation system that integrates IoT sensor data, AI-powered anomaly alerts, and weather-aware scheduling — all accessible from a single mobile-first interface.
+        </div>
+      </div>
+      <div class="about-section-card">
+        <div class="about-section-heading">System Overview</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:12px;">
+          <div style="background:#0d1b2a;border:1px solid #1e3a5f;border-radius:8px;padding:10px;">
+            <div style="color:#6b8fa8;margin-bottom:4px;">Water Usage Today</div>
+            <div style="font-size:18px;font-weight:700;color:#4a9eda;">14.2 m³</div>
+            <div style="color:#28a05a;font-size:11px;">↓ vs Planned 14.8m³</div>
+          </div>
+          <div style="background:#0d1b2a;border:1px solid #1e3a5f;border-radius:8px;padding:10px;">
+            <div style="color:#6b8fa8;margin-bottom:4px;">Avg Soil Moisture</div>
+            <div style="font-size:18px;font-weight:700;color:#28a05a;">32%</div>
+            <div style="color:#28a05a;font-size:11px;">Optimal (30–35%)</div>
+          </div>
+          <div style="background:#0d1b2a;border:1px solid #1e3a5f;border-radius:8px;padding:10px;">
+            <div style="color:#6b8fa8;margin-bottom:4px;">Zone 1 Status</div>
+            <div style="font-size:18px;font-weight:700;color:#28a05a;">31%</div>
+            <div style="color:#28a05a;font-size:11px;">Optimal</div>
+          </div>
+          <div style="background:#0d1b2a;border:1px solid #1e3a5f;border-radius:8px;padding:10px;">
+            <div style="color:#6b8fa8;margin-bottom:4px;">Zone 2 Status</div>
+            <div style="font-size:18px;font-weight:700;color:#f0a500;">18%</div>
+            <div style="color:#f0a500;font-size:11px;">Needs Water</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="sp-features" class="about-spanel">
+      <div class="about-section-card">
+        <div class="about-section-heading">Core Features</div>
+        <div class="about-feature-grid">
+          <div class="about-feat">
+            <div class="about-feat-icon" style="background:#1a3a28;">💧</div>
+            <div><div class="about-feat-title">Real-time Soil Monitoring</div><div class="about-feat-desc">Live moisture readings per zone with optimal range indicators (30–35%).</div></div>
+          </div>
+          <div class="about-feat">
+            <div class="about-feat-icon" style="background:#1a2e3a;">⛅</div>
+            <div><div class="about-feat-title">Weather-aware Scheduling</div><div class="about-feat-desc">3-day forecast integration to auto-adjust irrigation plans for rain events.</div></div>
+          </div>
+          <div class="about-feat">
+            <div class="about-feat-icon" style="background:#2a1f0d;">🔔</div>
+            <div><div class="about-feat-title">Smart Alert System</div><div class="about-feat-desc">Critical, warning, and info alerts for moisture drops and pump pressure variations.</div></div>
+          </div>
+          <div class="about-feat">
+            <div class="about-feat-icon" style="background:#1e1a3a;">📊</div>
+            <div><div class="about-feat-title">Analytics & Trends</div><div class="about-feat-desc">Weekly soil moisture and water usage charts, seasonal trends, zone comparison.</div></div>
+          </div>
+          <div class="about-feat">
+            <div class="about-feat-icon" style="background:#1a3a28;">🗺️</div>
+            <div><div class="about-feat-title">Field Map View</div><div class="about-feat-desc">Visual layout of irrigation zones with status overlays per zone.</div></div>
+          </div>
+          <div class="about-feat">
+            <div class="about-feat-icon" style="background:#1a2e3a;">📄</div>
+            <div><div class="about-feat-title">Report Generation</div><div class="about-feat-desc">Auto-generated PDFs — water efficiency, moisture analysis, weather forecasts.</div></div>
+          </div>
+          <div class="about-feat">
+            <div class="about-feat-icon" style="background:#2a1f0d;">🎛️</div>
+            <div><div class="about-feat-title">Irrigation Controls</div><div class="about-feat-desc">One-tap start for optimal schedules or manual override pause across all zones.</div></div>
+          </div>
+          <div class="about-feat">
+            <div class="about-feat-icon" style="background:#1a3a28;">🌱</div>
+            <div><div class="about-feat-title">Environmental Scoring</div><div class="about-feat-desc">Tracks sustainability impact with a growing environmental score over time.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="sp-stack" class="about-spanel">
+      <div class="about-section-card">
+        <div class="about-stack-section">
+          <div class="about-stack-label">Frontend</div>
+          <div class="about-pill-row">
+            <span class="about-spill">HTML5</span><span class="about-spill">CSS3</span><span class="about-spill">JavaScript ES6+</span><span class="about-spill">Chart.js</span><span class="about-spill">Responsive Layout</span>
+          </div>
+        </div>
+        <div class="about-stack-section" style="margin-top:14px;">
+          <div class="about-stack-label">Backend</div>
+          <div class="about-pill-row">
+            <span class="about-spill">Node.js</span><span class="about-spill">Python</span><span class="about-spill">REST API</span><span class="about-spill">IoT Sensor Bridge</span>
+          </div>
+        </div>
+        <div class="about-stack-section" style="margin-top:14px;">
+          <div class="about-stack-label">Data & Sensors</div>
+          <div class="about-pill-row">
+            <span class="about-spill">Soil Moisture Sensors</span><span class="about-spill">Weather API</span><span class="about-spill">Real-time Feed</span><span class="about-spill">Zone Analytics</span>
+          </div>
+        </div>
+        <div class="about-stack-section" style="margin-top:14px;">
+          <div class="about-stack-label">Platform</div>
+          <div class="about-pill-row">
+            <span class="about-spill">Mobile-first Web App</span><span class="about-spill">PWA-ready</span><span class="about-spill">Dark Mode UI</span><span class="about-spill">Multi-user</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="sp-changelog" class="about-spanel">
+      <div class="about-section-card">
+        <div class="about-section-heading">Version History</div>
+        <div class="about-version-row">
+          <div>
+            <span class="about-v-name">v1.0.0</span><span class="about-v-badge about-vb-green">Latest</span>
+            <div class="about-v-desc">Full dashboard, alerts, reports, field map, analytics</div>
+          </div>
+          <span class="about-v-date">Apr 2026</span>
+        </div>
+        <div class="about-version-row">
+          <div>
+            <span class="about-v-name">v0.9.0</span><span class="about-v-badge about-vb-amber">Beta</span>
+            <div class="about-v-desc">Field Map view, zone comparison chart, irrigation controls</div>
+          </div>
+          <span class="about-v-date">Mar 2026</span>
+        </div>
+        <div class="about-version-row">
+          <div>
+            <span class="about-v-name">v0.8.0</span><span class="about-v-badge about-vb-purple">Alpha</span>
+            <div class="about-v-desc">Alert system, report generation, weather forecast integration</div>
+          </div>
+          <span class="about-v-date">Feb 2026</span>
+        </div>
+        <div class="about-version-row">
+          <div>
+            <span class="about-v-name">v0.5.0</span>
+            <div class="about-v-desc">Core dashboard — system status, soil moisture, water usage</div>
+          </div>
+          <span class="about-v-date">Jan 2026</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+
+    <button class="cta primary" onclick="goToDashboard()" style="width:100%; margin-top:10px; margin-bottom:14px;">← Back to Dashboard</button>
+
+  <div class="about-footer">
+    <span>Built for Indian agriculture · SKIA · Shailesh</span>
+    <div class="about-f-pills">
+      <span class="about-f-pill">Open Source</span>
+      <span class="about-f-pill about-blue">MIT License</span>
+    </div>
+  </div>
+</div>
+
+<script>
+function sTab(id, el) {
+  document.querySelectorAll('.about-stab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.about-spanel').forEach(p => p.classList.remove('active'));
+  document.getElementById('sp-' + id).classList.add('active');
+  el.classList.add('active');
+}
+</script>
+        </section>
+
+      </main>
+
+      <nav class="bottom-nav">
+        <button class="nav-btn active" data-tab="dashboard">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" stroke="currentColor" stroke-width="2"/></svg>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-btn" data-tab="fieldmap">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 21s7-4.35 7-11a7 7 0 1 0-14 0c0 6.65 7 11 7 11Z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="10" r="2.5" stroke="currentColor" stroke-width="2"/></svg>
+          <span>Field Map</span>
+        </button>
+        <button class="nav-btn" data-tab="reports">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M7 3h7l5 5v13H7z" stroke="currentColor" stroke-width="2"/><path d="M14 3v5h5" stroke="currentColor" stroke-width="2"/><path d="M10 13h6M10 17h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <span>Reports</span>
+        </button>
+        <button class="nav-btn" data-tab="alerts">
+          <span class="nav-badge"></span>
+          <svg viewBox="0 0 24 24" fill="none"><path d="M6 17h12l-1.2-1.4A3 3 0 0 1 16 13.7V10a4 4 0 1 0-8 0v3.7a3 3 0 0 1-.8 1.9L6 17Z" stroke="currentColor" stroke-width="2"/><path d="M10 20a2 2 0 0 0 4 0" stroke="currentColor" stroke-width="2"/></svg>
+          <span>Alerts</span>
+        </button>
+        <button class="nav-btn" data-tab="analytics">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M5 19V9M12 19V5M19 19v-8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M3 19h18" stroke="currentColor" stroke-width="2"/></svg>
+          <span>Analytics</span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="settings-overlay" id="settingsOverlay">
+      <div class="settings-panel" id="settingsPanel">
+        <div class="settings-head">
+          <div class="settings-title">Settings</div>
+          <button class="settings-close" id="settingsClose" type="button">×</button>
+        </div>
+
+        
+        <div class="settings-list">
+          <button class="settings-item" data-setting="Profile Setting" type="button">
+            <div class="settings-item-icon">👤</div>
+            <div class="settings-item-text">
+              <div class="settings-item-title">Profile Setting</div>
+              <div class="settings-item-sub">Edit your account details</div>
+            </div>
+            <div class="settings-arrow">›</div>
+          </button>
+
+          <button class="settings-item" data-setting="Custom Irrigation Plans" type="button">
+            <div class="settings-item-icon">💧</div>
+            <div class="settings-item-text">
+              <div class="settings-item-title">Custom Irrigation Plans</div>
+              <div class="settings-item-sub">Create watering schedules</div>
+            </div>
+            <div class="settings-arrow">›</div>
+          </button>
+
+          <button class="settings-item" data-setting="Security" type="button">
+            <div class="settings-item-icon">🔒</div>
+            <div class="settings-item-text">
+              <div class="settings-item-title">Security</div>
+              <div class="settings-item-sub">Password and protection</div>
+            </div>
+            <div class="settings-arrow">›</div>
+          </button>
+
+          <button class="settings-item" data-setting="Share" type="button">
+            <div class="settings-item-icon">📤</div>
+            <div class="settings-item-text">
+              <div class="settings-item-title">Share</div>
+              <div class="settings-item-sub">Share app and reports</div>
+            </div>
+            <div class="settings-arrow">›</div>
+          </button>
+
+          <button class="settings-item" id="helpCenterBtn" type="button">
+            <div class="settings-item-icon">❓</div>
+            <div class="settings-item-text">
+              <div class="settings-item-title">Help Center</div>
+              <div class="settings-item-sub">SKIA user manual help</div>
+            </div>
+            <div class="settings-arrow">›</div>
+          </button>
+
+          <button class="settings-item" id="aboutBtn" type="button">
+            <div class="settings-item-icon">ℹ️</div>
+            <div class="settings-item-text">
+              <div class="settings-item-title">About Us</div>
+              <div class="settings-item-sub">Learn more about SKIA</div>
+            </div>
+            <div class="settings-arrow">›</div>
+          </button>
+
+          <button class="settings-item" id="logoutBtn" type="button">
+            <div class="settings-item-icon">🚪</div>
+            <div class="settings-item-text">
+              <div class="settings-item-title">Logout</div>
+              <div class="settings-item-sub">Exit your account safely</div>
+            </div>
+            <div class="settings-arrow">›</div>
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script>
+    const LOGIN_USERNAME = "shailesh";
+    const LOGIN_PASSWORD = "SKIA";
+
+    const state = {
+      currentTab: 'dashboard',
+      weather: [
+        { day: 'Mon', type: 'sun', temp: 24 },
+        { day: 'Tue', type: 'cloud', temp: 22 },
+        { day: 'Wed', type: 'rain', temp: 19 }
+      ],
+      zones: [
+        { name: 'Zone 1', status: 'Optimal', moisture: 31, className: 'green', tag: 'optimal' },
+        { name: 'Zone 2', status: 'Needs Water', moisture: 18, className: 'yellow', tag: 'warning' },
+        { name: 'Zone 3', status: 'Optimal', moisture: 29, className: 'purple', tag: 'optimal' },
+        { name: 'Zone 4', status: 'Moderate', moisture: 24, className: 'blue', tag: 'warning' }
+      ],
+      reports: [
+        { title: 'Weekly Water Usage Summary', sub: 'Generated today • 7.2 MB PDF', tag: 'Ready', color: 'blue' },
+        { title: 'Moisture Analysis by Zone', sub: 'Yesterday • Includes trend snapshots', tag: 'New', color: 'green' },
+        { title: 'Weather Impact Forecast', sub: '2 days ago • 5-day irrigation planning', tag: 'Draft', color: 'yellow' },
+        { title: 'Sensor Maintenance Checklist', sub: '3 days ago • Pending technician review', tag: 'Pending', color: 'red' }
+      ],
+      alerts: [
+        { level: 'critical', title: 'Critical low moisture detected', zone: 'Zone 2', time: '2 min ago', desc: 'Soil moisture has dropped below safe threshold. Immediate irrigation recommended.' },
+        { level: 'warning', title: 'Pump pressure variation', zone: 'Main valve', time: '14 min ago', desc: 'Pressure fluctuated outside normal range during the morning cycle.' },
+        { level: 'info', title: 'Weather sync updated', zone: 'Forecast service', time: '29 min ago', desc: 'Cloud conditions adjusted; Wednesday rainfall probability increased.' }
+      ]
+    };
+
+    const loginScreen = document.getElementById('loginScreen');
+    const appScreen = document.getElementById('appScreen');
+    const loginUsername = document.getElementById('loginUsername');
+    const loginPassword = document.getElementById('loginPassword');
+    const loginBtn = document.getElementById('loginBtn');
+    const loginError = document.getElementById('loginError');
+    const togglePasswordText = document.getElementById('togglePasswordText');
+    const toast = document.getElementById('toast');
+
+    const settingsBtn = document.getElementById('settingsBtn');
+    const settingsOverlay = document.getElementById('settingsOverlay');
+    const settingsClose = document.getElementById('settingsClose');
+    const helpCenterBtn = document.getElementById('helpCenterBtn');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const aboutBtn = document.getElementById('aboutBtn');
+
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => toast.classList.remove('show'), 1800);
+    }
+
+    function doLogin() {
+      const username = loginUsername.value.trim();
+      const password = loginPassword.value.trim();
+
+      if (username === LOGIN_USERNAME && password === LOGIN_PASSWORD) {
+        loginError.textContent = '';
+        loginScreen.classList.add('hidden');
+        appScreen.classList.remove('hidden');
+        showToast('Login successful');
+      } else {
+        loginError.textContent = 'Invalid username or password';
+      }
+    }
+
+    function openSettingsPanel() {
+      settingsOverlay.classList.add('show');
+    }
+
+    function closeSettingsPanel() {
+      settingsOverlay.classList.remove('show');
+    }
+
+    togglePasswordText.addEventListener('click', () => {
+      if (loginPassword.type === 'password') {
+        loginPassword.type = 'text';
+        togglePasswordText.textContent = 'Hide Password';
+      } else {
+        loginPassword.type = 'password';
+        togglePasswordText.textContent = 'Show Password';
+      }
+    });
+
+    loginBtn.addEventListener('click', doLogin);
+
+    loginPassword.addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') doLogin();
+    });
+
+    loginUsername.addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') doLogin();
+    });
+
+    settingsBtn.addEventListener('click', openSettingsPanel);
+    settingsClose.addEventListener('click', closeSettingsPanel);
+
+    settingsOverlay.addEventListener('click', (e) => {
+      if (e.target === settingsOverlay) {
+        closeSettingsPanel();
+      }
+    });
+
+    
+    document.querySelectorAll('.settings-item[data-setting]').forEach(item => {
+      item.addEventListener('click', () => {
+        const name = item.dataset.setting;
+        showToast(name + ' opened');
+        closeSettingsPanel();
+      });
+    });
+
+    helpCenterBtn.addEventListener('click', () => {
+      closeSettingsPanel();
+      switchTab('helpcenter');
+    });
+
+    aboutBtn.addEventListener('click', () => {
+      closeSettingsPanel();
+      switchTab('about');
+    });
+
+    const backFromHelpBtn = document.getElementById('backFromHelpBtn');
+    if (backFromHelpBtn) {
+      backFromHelpBtn.addEventListener('click', () => switchTab('dashboard'));
+    }
+
+    logoutBtn.addEventListener('click', () => {
+      closeSettingsPanel();
+      appScreen.classList.add('hidden');
+      loginScreen.classList.remove('hidden');
+      loginUsername.value = '';
+      loginPassword.value = '';
+      loginError.textContent = '';
+      showToast('Logged out successfully');
+    });
+
+
+    const pages = [...document.querySelectorAll('.page')];
+    const tabs = [...document.querySelectorAll('.nav-btn')];
+
+    function switchTab(name) {
+      state.currentTab = name;
+      pages.forEach(p => p.classList.toggle('active', p.dataset.page === name));
+      tabs.forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+    }
+
+    tabs.forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+    document.querySelectorAll('[data-jump]').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.jump)));
+
+    function weatherIcon(type) {
+      if (type === 'sun') return '<svg viewBox="0 0 24 24" width="26" height="26" fill="none"><circle cx="12" cy="12" r="4" stroke="#8ea4ff" stroke-width="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1" stroke="#8ea4ff" stroke-width="2" stroke-linecap="round"/></svg>';
+      if (type === 'cloud') return '<svg viewBox="0 0 24 24" width="26" height="26" fill="none"><path d="M7 17h10a4 4 0 0 0 0-8 5.5 5.5 0 0 0-10.6 1.6A3.5 3.5 0 0 0 7 17Z" stroke="#8ea4ff" stroke-width="2" stroke-linejoin="round"/></svg>';
+      return '<svg viewBox="0 0 24 24" width="26" height="26" fill="none"><path d="M7 15h10a4 4 0 0 0 0-8 5.5 5.5 0 0 0-10.6 1.6A3.5 3.5 0 0 0 7 15Z" stroke="#8ea4ff" stroke-width="2"/><path d="M10 18l1 3M14 18l1 3" stroke="#8ea4ff" stroke-width="2" stroke-linecap="round"/></svg>';
+    }
+
+
+    function sTab(name, el) {
+      document.querySelectorAll('.about-stab').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.about-spanel').forEach(panel => panel.classList.remove('active'));
+      if (el) el.classList.add('active');
+      const target = document.getElementById('sp-' + name);
+      if (target) target.classList.add('active');
+    }
+
+    function renderForecast() {
+      document.getElementById('forecastGrid').innerHTML = state.weather.map(item => `
+        <div class="forecast-item">
+          <div class="forecast-day">${item.day}</div>
+          ${weatherIcon(item.type)}
+          <div class="forecast-temp">${item.temp}°C</div>
+        </div>
+      `).join('');
+    }
+
+    function renderZones(filter = 'all') {
+      const list = filter === 'all' ? state.zones : state.zones.filter(z => z.tag === filter);
+      document.getElementById('zoneGrid').innerHTML = list.map(z => `
+        <div class="zone-card ${z.className}">
+          <h4>${z.name}</h4>
+          <div class="zone-status">${z.status}</div>
+          <div class="zone-stat">${z.moisture}%</div>
+          <div class="small">Soil moisture</div>
+        </div>
+      `).join('');
+    }
+
+    function renderReports() {
+      document.getElementById('reportList').innerHTML = state.reports.map(r => `
+        <div class="list-item">
+          <div class="dot-icon ${r.color}">📄</div>
+          <div class="list-main">
+            <div class="list-title">${r.title}</div>
+            <div class="list-sub">${r.sub}</div>
+          </div>
+          <button class="list-tag report-open">${r.tag}</button>
+        </div>
+      `).join('');
+      document.querySelectorAll('.report-open').forEach(btn => btn.addEventListener('click', () => showToast('Opening report preview')));
+    }
+
+    function renderAlerts(filter = 'all') {
+      const list = filter === 'all' ? state.alerts : state.alerts.filter(a => a.level === filter);
+      document.getElementById('alertList').innerHTML = list.map((a, i) => `
+        <div class="alert-item ${a.level === 'warning' ? 'warning' : a.level === 'info' ? 'info' : ''}">
+          <div class="alert-top">
+            <div>
+              <div class="alert-title">${a.title}</div>
+              <div class="alert-meta">${a.zone} • ${a.time}</div>
+            </div>
+            <div class="list-tag">${a.level}</div>
+          </div>
+          <div class="list-sub">${a.desc}</div>
+          <div class="alert-actions">
+            <button class="action-btn solve" data-solve="${i}">Resolve</button>
+            <button class="action-btn" data-ignore="${i}">Ignore</button>
+          </div>
+        </div>
+      `).join('');
+      document.querySelectorAll('[data-solve]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.solve);
+          state.alerts.splice(idx, 1);
+          renderAlerts(filter);
+          showToast('Alert resolved');
+        });
+      });
+      document.querySelectorAll('[data-ignore]').forEach(btn => btn.addEventListener('click', () => showToast('Alert ignored')));
+    }
+
+    function svgGrid(w, h, linesX = 7, linesY = 4) {
+      let out = '';
+      for (let i = 0; i <= linesY; i++) {
+        const y = 10 + (h - 20) * (i / linesY);
+        out += `<line x1="24" y1="${y}" x2="${w - 10}" y2="${y}" stroke="rgba(255,255,255,0.07)" stroke-dasharray="2 6"/>`;
+      }
+      for (let i = 0; i <= linesX; i++) {
+        const x = 24 + (w - 34) * (i / linesX);
+        out += `<line x1="${x}" y1="10" x2="${x}" y2="${h - 10}" stroke="rgba(255,255,255,0.04)"/>`;
+      }
+      return out;
+    }
+
+    function catmullRomPath(data, w, h, min, max) {
+      const left = 24, right = 10, top = 10, bottom = 18;
+      const innerW = w - left - right;
+      const innerH = h - top - bottom;
+      const pts = data.map((v, i) => ({
+        x: left + innerW * (i / (data.length - 1)),
+        y: top + innerH * (1 - ((v - min) / (max - min)))
+      }));
+      if (pts.length < 2) return '';
+      let d = `M ${pts[0].x} ${pts[0].y}`;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const p0 = pts[i - 1] || pts[i];
+        const p1 = pts[i];
+        const p2 = pts[i + 1];
+        const p3 = pts[i + 2] || p2;
+        const cp1x = p1.x + (p2.x - p0.x) / 6;
+        const cp1y = p1.y + (p2.y - p0.y) / 6;
+        const cp2x = p2.x - (p3.x - p1.x) / 6;
+        const cp2y = p2.y - (p3.y - p1.y) / 6;
+        d += ` C ${cp1x} ${cp1y}, ${cp2x} ${cp2y}, ${p2.x} ${p2.y}`;
+      }
+      return d;
+    }
+
+    function linePath(data, w, h, min, max) {
+      return catmullRomPath(data, w, h, min, max);
+    }
+
+    function areaPath(data, w, h, min, max) {
+      const left = 24, right = 10, top = 10, bottom = 18;
+      const innerW = w - left - right;
+      const points = data.map((v, i) => ({
+        x: left + innerW * (i / (data.length - 1)),
+        y: top + (h - top - bottom) * (1 - ((v - min) / (max - min)))
+      }));
+      const curve = catmullRomPath(data, w, h, min, max);
+      const base = h - bottom;
+      return `${curve} L ${points[points.length - 1].x} ${base} L ${points[0].x} ${base} Z`;
+    }
+
+    function attachSvgTooltip(svg) {
+      let tooltip = svg.parentElement.querySelector('.chart-tooltip');
+      if (!tooltip) {
+        tooltip = document.createElement('div');
+        tooltip.className = 'chart-tooltip';
+        tooltip.style.position = 'absolute';
+        tooltip.style.pointerEvents = 'none';
+        tooltip.style.padding = '8px 10px';
+        tooltip.style.borderRadius = '10px';
+        tooltip.style.background = 'rgba(7, 13, 32, 0.96)';
+        tooltip.style.color = '#fff';
+        tooltip.style.fontSize = '12px';
+        tooltip.style.border = '1px solid rgba(255,255,255,0.08)';
+        tooltip.style.boxShadow = '0 10px 24px rgba(0,0,0,0.28)';
+        tooltip.style.opacity = '0';
+        tooltip.style.transform = 'translate(-50%, calc(-100% - 10px))';
+        tooltip.style.transition = 'opacity .15s ease';
+        tooltip.style.whiteSpace = 'nowrap';
+        if (getComputedStyle(svg.parentElement).position === 'static') svg.parentElement.style.position = 'relative';
+        svg.parentElement.appendChild(tooltip);
+      }
+      return tooltip;
+    }
+
+    function bindLineChartHover(svgId, labels, datasets, min, max, formatter) {
+      const svg = document.getElementById(svgId);
+      const tooltip = attachSvgTooltip(svg);
+      const viewBox = (svg.getAttribute('viewBox') || '0 0 320 180').split(' ').map(Number);
+      const width = viewBox[2], height = viewBox[3];
+      const left = 24, right = 10, top = 10, bottom = 18;
+      const innerW = width - left - right;
+      const innerH = height - top - bottom;
+
+      let guide = svg.querySelector('.hover-guide-line');
+      if (!guide) {
+        guide = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        guide.setAttribute('class', 'hover-guide-line');
+        guide.setAttribute('y1', top);
+        guide.setAttribute('y2', height - bottom);
+        guide.setAttribute('stroke', 'rgba(255,255,255,0.38)');
+        guide.setAttribute('stroke-width', '1.5');
+        guide.setAttribute('stroke-dasharray', '4 4');
+        guide.style.opacity = '0';
+        svg.appendChild(guide);
+      }
+
+      let markerGroup = svg.querySelector('.hover-marker-group');
+      if (!markerGroup) {
+        markerGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        markerGroup.setAttribute('class', 'hover-marker-group');
+        markerGroup.style.opacity = '0';
+        svg.appendChild(markerGroup);
+      }
+
+      svg.addEventListener('mousemove', (e) => {
+        const rect = svg.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / rect.width) * width;
+        const idx = Math.max(0, Math.min(labels.length - 1, Math.round(((x - left) / innerW) * (labels.length - 1))));
+        const pointX = left + innerW * (idx / (labels.length - 1));
+        guide.setAttribute('x1', pointX);
+        guide.setAttribute('x2', pointX);
+        guide.style.opacity = '1';
+
+        const colors = ['#1ad66f', '#7d7cff', '#ffc83d', '#57dbff'];
+        markerGroup.innerHTML = datasets.map((d, i) => {
+          const value = d.values[idx];
+          const y = top + innerH * (1 - ((value - min) / (max - min)));
+          const color = colors[i % colors.length];
+          return `<circle cx="${pointX}" cy="${y}" r="8" fill="${color}" opacity="0.18"></circle><circle cx="${pointX}" cy="${y}" r="4.5" fill="#ffffff" stroke="${color}" stroke-width="2"></circle>`;
+        }).join('');
+        markerGroup.style.opacity = '1';
+
+        const screenX = rect.left + pointX * (rect.width / width);
+        tooltip.innerHTML = `<strong>${labels[idx]}</strong><br>${datasets.map(d => `${d.label}: ${formatter ? formatter(d.values[idx], d.label) : d.values[idx]}`).join('<br>')}`;
+        tooltip.style.left = `${screenX - rect.left}px`;
+        tooltip.style.top = `${e.clientY - rect.top}px`;
+        tooltip.style.opacity = '1';
+      });
+
+      svg.addEventListener('mouseleave', () => {
+        tooltip.style.opacity = '0';
+        guide.style.opacity = '0';
+        markerGroup.style.opacity = '0';
+      });
+    }
+
+    function bindBarChartHover(svgId, labels, values, suffix = '') {
+      const svg = document.getElementById(svgId);
+      const tooltip = attachSvgTooltip(svg);
+      const viewBox = (svg.getAttribute('viewBox') || '0 0 320 110').split(' ').map(Number);
+      const width = viewBox[2], height = viewBox[3];
+      const top = 10;
+      const bottom = svgId === 'zoneBarChart' ? 25 : 18;
+
+      let guide = svg.querySelector('.hover-guide-line');
+      if (!guide) {
+        guide = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        guide.setAttribute('class', 'hover-guide-line');
+        guide.setAttribute('y1', top);
+        guide.setAttribute('y2', height - bottom);
+        guide.setAttribute('stroke', 'rgba(255,255,255,0.38)');
+        guide.setAttribute('stroke-width', '1.5');
+        guide.setAttribute('stroke-dasharray', '4 4');
+        guide.style.opacity = '0';
+        svg.appendChild(guide);
+      }
+
+      svg.addEventListener('mousemove', (e) => {
+        const rect = svg.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / rect.width) * width;
+        let idx = 0;
+        let centerX = 0;
+        if (svgId === 'overviewBarChart') {
+          idx = Math.max(0, Math.min(labels.length - 1, Math.floor((x - 24) / 39)));
+          centerX = 39 + idx * 39;
+        } else {
+          idx = Math.max(0, Math.min(labels.length - 1, Math.floor((x - 36) / 62)));
+          centerX = 61 + idx * 62;
+        }
+        guide.setAttribute('x1', centerX);
+        guide.setAttribute('x2', centerX);
+        guide.style.opacity = '1';
+        tooltip.innerHTML = `<strong>${labels[idx]}</strong><br>Value: ${values[idx]}${suffix}`;
+        tooltip.style.left = `${e.clientX - rect.left}px`;
+        tooltip.style.top = `${e.clientY - rect.top}px`;
+        tooltip.style.opacity = '1';
+      });
+
+      svg.addEventListener('mouseleave', () => {
+        tooltip.style.opacity = '0';
+        guide.style.opacity = '0';
+      });
+    }
+
+    function drawOverviewCharts() {
+      const svg = document.getElementById('overviewLineChart');
+      const w = 320, h = 180;
+      const soil = [32, 30, 28, 34, 33, 31, 32];
+      const water = [2.1, 2.2, 2.4, 2.0, 2.1, 2.2, 2.1];
+      const soilPath = linePath(soil, w, h, 0, 36);
+      const waterScaled = water.map(v => v * 8);
+      const waterPath = linePath(waterScaled, w, h, 0, 36);
+      const labels = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+      const xLabels = labels.map((d, i) => `<text x="${24 + (286 * (i / 6))}" y="171" fill="#95a4d6" font-size="11" text-anchor="middle">${d}</text>`).join('');
+      svg.innerHTML = `
+        <defs>
+          <linearGradient id="soilFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1ad66f" stop-opacity="0.34"/><stop offset="100%" stop-color="#1ad66f" stop-opacity="0.01"/></linearGradient>
+          <linearGradient id="waterFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7d7cff" stop-opacity="0.18"/><stop offset="100%" stop-color="#7d7cff" stop-opacity="0.01"/></linearGradient>
+          <filter id="softGlowGreen"><feGaussianBlur stdDeviation="7" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          <filter id="softGlowPurple"><feGaussianBlur stdDeviation="7" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        ${svgGrid(w, h)}
+        ${[0,9,18,27,36].map((n,i)=>`<text x="8" y="${165 - i*38}" fill="#90a0d3" font-size="10">${n}</text>`).join('')}
+        <path d="${areaPath(soil, w, h, 0, 36)}" fill="url(#soilFill)"/>
+        <path d="${areaPath(waterScaled, w, h, 0, 36)}" fill="url(#waterFill)"/>
+        <path d="${soilPath}" fill="none" stroke="#24e07a" stroke-width="3.8" stroke-linecap="round" filter="url(#softGlowGreen)"/>
+        <path d="${waterPath}" fill="none" stroke="#8a86ff" stroke-width="3.8" stroke-linecap="round" filter="url(#softGlowPurple)"/>
+        ${soil.map((v,i)=>{ const x=24+(286*(i/6)); const y=10+152*(1-((v)/36)); return `<circle cx="${x}" cy="${y}" r="8" fill="#24e07a" opacity="0.12"/><circle cx="${x}" cy="${y}" r="4.5" fill="#ffffff" stroke="#24e07a" stroke-width="2.2"/>`; }).join('')}
+        ${waterScaled.map((v,i)=>{ const x=24+(286*(i/6)); const y=10+152*(1-((v)/36)); return `<circle cx="${x}" cy="${y}" r="8" fill="#8a86ff" opacity="0.12"/><circle cx="${x}" cy="${y}" r="4.5" fill="#ffffff" stroke="#8a86ff" stroke-width="2.2"/>`; }).join('')}
+        ${xLabels}
+      `;
+
+      const barSvg = document.getElementById('overviewBarChart');
+      const bars = [6, 8, 12, 7, 10, 9, 11];
+      barSvg.innerHTML = `
+        <defs>
+          <linearGradient id="barTrackGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="rgba(255,255,255,0.10)"/><stop offset="100%" stop-color="rgba(255,255,255,0.03)"/></linearGradient>
+          <linearGradient id="barGradBlue" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#9ae8ff"/><stop offset="55%" stop-color="#64c2ff"/><stop offset="100%" stop-color="#4d7cff"/></linearGradient>
+          <linearGradient id="barGradPurple" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#c1b6ff"/><stop offset="55%" stop-color="#9081ff"/><stop offset="100%" stop-color="#6d63ff"/></linearGradient>
+          <filter id="barSoftGlow"><feGaussianBlur stdDeviation="4" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        ${svgGrid(320, 110, 6, 3)}
+        ${bars.map((v, i) => {
+          const x = 28 + i * 39;
+          const trackY = 18;
+          const trackH = 74;
+          const bw = 22;
+          const bh = v * 5.2;
+          const y = 92 - bh;
+          const grad = i === 3 ? 'url(#barGradPurple)' : 'url(#barGradBlue)';
+          return `<rect x="${x}" y="${trackY}" width="${bw}" height="${trackH}" rx="11" fill="url(#barTrackGrad)" stroke="rgba(255,255,255,0.04)"/><rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="11" fill="${grad}" filter="url(#barSoftGlow)"/><rect x="${x + 4}" y="${y + 5}" width="5" height="${Math.max(16, bh * 0.42)}" rx="3" fill="rgba(255,255,255,0.22)"/><ellipse cx="${x + bw / 2}" cy="${y + 4}" rx="7" ry="2.8" fill="rgba(255,255,255,0.20)"/>`;
+        }).join('')}
+      `;
+    }
+
+    function drawAnalytics() {
+      document.getElementById('areaChart').innerHTML = `
+        <defs>
+          <linearGradient id="areaFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#29e781" stop-opacity="0.48"/><stop offset="100%" stop-color="#29e781" stop-opacity="0.02"/></linearGradient>
+          <filter id="areaGlow"><feGaussianBlur stdDeviation="8" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        ${svgGrid(320, 140, 6, 3)}
+        <path d="${areaPath([12,18,16,22,19,24,28], 320, 140, 0, 30)}" fill="url(#areaFill)"/>
+        <path d="${linePath([12,18,16,22,19,24,28], 320, 140, 0, 30)}" fill="none" stroke="#29e781" stroke-width="3.8" stroke-linecap="round" filter="url(#areaGlow)"/>
+        ${[12,18,16,22,19,24,28].map((v,i)=>{ const x=24+(286*(i/6)); const y=10+112*(1-((v)/30)); return `<circle cx="${x}" cy="${y}" r="8" fill="#29e781" opacity="0.14"/><circle cx="${x}" cy="${y}" r="4.5" fill="#fff" stroke="#29e781" stroke-width="2.2"/>`; }).join('')}
+      `;
+
+      const labels = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+      document.getElementById('trendLineChart').innerHTML = `
+        <defs>
+          <filter id="goldGlow"><feGaussianBlur stdDeviation="7" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          <filter id="cyanGlow"><feGaussianBlur stdDeviation="7" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        ${svgGrid(320, 160, 6, 4)}
+        <path d="${linePath([68,70,64,73,76,74,79], 320, 160, 50, 85)}" fill="none" stroke="#ffc83d" stroke-width="3.8" stroke-linecap="round" filter="url(#goldGlow)"/>
+        <path d="${linePath([58,57,59,60,62,61,64], 320, 160, 50, 85)}" fill="none" stroke="#57dbff" stroke-width="3.8" stroke-linecap="round" filter="url(#cyanGlow)"/>
+        ${[68,70,64,73,76,74,79].map((v,i)=>{ const x=24+(286*(i/6)); const y=10+132*(1-((v-50)/35)); return `<circle cx="${x}" cy="${y}" r="7" fill="#ffc83d" opacity="0.12"/><circle cx="${x}" cy="${y}" r="4.2" fill="#fff" stroke="#ffc83d" stroke-width="2.1"/>`; }).join('')}
+        ${[58,57,59,60,62,61,64].map((v,i)=>{ const x=24+(286*(i/6)); const y=10+132*(1-((v-50)/35)); return `<circle cx="${x}" cy="${y}" r="7" fill="#57dbff" opacity="0.12"/><circle cx="${x}" cy="${y}" r="4.2" fill="#fff" stroke="#57dbff" stroke-width="2.1"/>`; }).join('')}
+        ${labels.map((d, i) => `<text x="${24 + (286 * (i / 6))}" y="151" fill="#8f9bcc" font-size="11" text-anchor="middle">${d}</text>`).join('')}
+      `;
+
+      const zoneVals = [84, 61, 72, 91];
+      const zoneNames = ['Z1','Z2','Z3','Z4'];
+      document.getElementById('zoneBarChart').innerHTML = `
+        <defs>
+          <linearGradient id="zoneTrackGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="rgba(255,255,255,0.10)"/><stop offset="100%" stop-color="rgba(255,255,255,0.03)"/></linearGradient>
+          <linearGradient id="z1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#60ffae"/><stop offset="100%" stop-color="#16bf64"/></linearGradient>
+          <linearGradient id="z2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#c0b5ff"/><stop offset="100%" stop-color="#7265ff"/></linearGradient>
+          <linearGradient id="z3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#8beeff"/><stop offset="100%" stop-color="#42b9ff"/></linearGradient>
+          <linearGradient id="z4" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffe285"/><stop offset="100%" stop-color="#ffba26"/></linearGradient>
+          <filter id="zoneBarGlow"><feGaussianBlur stdDeviation="5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        ${svgGrid(320, 170, 3, 4)}
+        ${zoneVals.map((v, i) => {
+          const x = 46 + i * 62;
+          const trackY = 22;
+          const trackH = 123;
+          const bw = 30;
+          const bh = Math.max(26, v * 1.12);
+          const y = 145 - bh;
+          return `<rect x="${x}" y="${trackY}" width="${bw}" height="${trackH}" rx="15" fill="url(#zoneTrackGrad)" stroke="rgba(255,255,255,0.04)"/><rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="15" fill="url(#z${i+1})" filter="url(#zoneBarGlow)"/><rect x="${x + 5}" y="${y + 7}" width="6" height="${Math.max(18, bh * 0.36)}" rx="4" fill="rgba(255,255,255,0.24)"/><ellipse cx="${x + bw / 2}" cy="${y + 5}" rx="9" ry="3.2" fill="rgba(255,255,255,0.20)"/>`;
+        }).join('')}
+        ${zoneNames.map((z, i) => `<text x="${61 + i * 62}" y="162" fill="#8f9bcc" font-size="12" text-anchor="middle">${z}</text>`).join('')}
+      `;
+    }
+
+    document.getElementById('backFromHelpBtn').addEventListener('click', () => switchTab('dashboard'));
+
+    renderForecast();
+    renderZones();
+    renderReports();
+    renderAlerts();
+    drawOverviewCharts();
+    drawAnalytics();
+
+    bindLineChartHover('overviewLineChart', ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'], [
+      { label: 'Soil Moisture', values: [32, 30, 28, 34, 33, 31, 32] },
+      { label: 'Water Usage', values: [2.1, 2.2, 2.4, 2.0, 2.1, 2.2, 2.1] }
+    ], 0, 36, (v, label) => label === 'Water Usage' ? `${v} m³` : `${v}%`);
+
+    bindBarChartHover('overviewBarChart', ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'], [6, 8, 12, 7, 10, 9, 11]);
+    bindLineChartHover('trendLineChart', ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'], [
+      { label: 'Temperature', values: [68, 70, 64, 73, 76, 74, 79] },
+      { label: 'Humidity', values: [58, 57, 59, 60, 62, 61, 64] }
+    ], 50, 85, (v, label) => label === 'Temperature' ? `${v}°F` : `${v}%`);
+    bindBarChartHover('zoneBarChart', ['Z1', 'Z2', 'Z3', 'Z4'], [84, 61, 72, 91], '%');
+    bindLineChartHover('areaChart', ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'], [
+      { label: 'Environmental Score', values: [12, 18, 16, 22, 19, 24, 28] }
+    ], 0, 30, v => `${v}`);
+
+    document.getElementById('refreshDashboard').addEventListener('click', () => {
+      const moisture = 30 + Math.floor(Math.random() * 6);
+      const water = (13.7 + Math.random() * 1.1).toFixed(1);
+      const health = (95.8 + Math.random() * 1.1).toFixed(1);
+      document.getElementById('moistureMetric').textContent = `${moisture}%`;
+      document.getElementById('waterMetric').innerHTML = `${water} m<sup>3</sup>`;
+      document.getElementById('healthMetric').textContent = `${health}%`;
+      showToast('Dashboard refreshed');
+    });
+
+    document.getElementById('runAllBtn').addEventListener('click', () => showToast('Irrigation cycle started'));
+    document.getElementById('pauseBtn').addEventListener('click', () => showToast('Manual override paused'));
+    document.getElementById('generateReportBtn').addEventListener('click', () => showToast('Weekly report generated'));
+    document.getElementById('exportAlertsBtn').addEventListener('click', () => showToast('Alerts exported'));
+    document.getElementById('resolveAllBtn').addEventListener('click', () => {
+      state.alerts = [];
+      renderAlerts(document.querySelector('#alertFilterRow .chip.active').dataset.alertFilter);
+      showToast('All alerts resolved');
+    });
+
+    document.querySelectorAll('#fieldFilterRow .chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('#fieldFilterRow .chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        renderZones(chip.dataset.zoneFilter);
+      });
+    });
+
+    document.querySelectorAll('#alertFilterRow .chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('#alertFilterRow .chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        renderAlerts(chip.dataset.alertFilter);
+      });
+    });
+  
+function goToDashboard() { switchTab('dashboard'); }
+</script>
+    
+</body>
+</html>
+
